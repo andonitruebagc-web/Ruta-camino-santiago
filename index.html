@@ -1,0 +1,797 @@
+```react
+import React, { useState } from 'react';
+import { 
+  MapPin, Bed, Utensils, Clock, Star, 
+  Bus, Plane, Train, ArrowLeft, ArrowRight, 
+  Calendar, Footprints, Info, CheckCircle, CreditCard,
+  Map, Navigation, ExternalLink, Stamp,
+  Coffee, Sun, Moon, Camera
+} from 'lucide-react';
+
+// --- DATOS DE LA RUTA ---
+const rutaData = [
+  {
+    day: 0,
+    date: "Dom 24/05",
+    title: "Viaje a Carrión de los Condes",
+    distance: null,
+    transport: [
+      { type: 'flight', text: "Vuelo LPA-MAD: 09:25-13:10 (Iberia) / ALC-MAD: 12:30-13:35 (Air Europa)" },
+      { type: 'train', text: "Tren T4 - Chamartín (C1): 16 min" },
+      { type: 'train', text: "AVE Madrid - Palencia: 14:59 - 16:23" },
+      { type: 'bus', text: "Bus Palencia - Carrión: 16:30" }
+    ],
+    food: { breakfast: [], lunch: [], dinner: [] },
+    stamps: [],
+    pois: []
+  },
+  {
+    day: 1,
+    date: "Dom 24/05",
+    title: "Carrión de los Condes",
+    distance: null,
+    accommodation: {
+      name: "Hostal Plaza Mayor",
+      price: "65€",
+      status: "Reservado por email",
+      action: "Mandar correo 2 días antes para reconfirmar"
+    },
+    stamps: [
+      "Real Monasterio de San Zoilo (Carrión)",
+      "Iglesia de Santa María del Camino"
+    ],
+    pois: [
+      { name: "Monasterio de San Zoilo", desc: "Impresionante claustro plateresco, joya del Renacimiento.", query: "Real Monasterio de San Zoilo, Carrión de los Condes" },
+      { name: "Iglesia de Santa María", desc: "Famosa por el Pantocrátor románico en su fachada.", query: "Iglesia de Santa María del Camino, Carrión de los Condes" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Hostal Plaza Mayor", location: "Tu alojamiento", time: "Desde 07:00", desc: "Desayuno en la cafetería del hostal." }
+      ],
+      lunch: [
+        { name: "Restaurante El Chopo", price: "14€", location: "C. Santa María", rating: "4.3", desc: "Menú peregrino, muy rápido y buena calidad.", menuTime: "13:00 - 15:45" },
+        { name: "Restaurante Las Villas", price: "15€", location: "Pl. Marqués Santillana", rating: "4.2", desc: "Menú del día con comida casera tradicional.", menuTime: "13:30 - 15:45" },
+        { name: "Restaurante San Zoilo", price: "20€", location: "Monasterio", rating: "4.5", desc: "Menú más elaborado en un entorno espectacular.", menuTime: "13:30 - 16:00" }
+      ],
+      dinner: [
+        { name: "Restaurante El Chopo", price: "14€", location: "C. Santa María", rating: "4.3", desc: "Menú peregrino también disponible para cenar.", menuTime: "20:00 - 22:30" },
+        { name: "Restaurante Las Villas", price: "15€", location: "Pl. Marqués Santillana", rating: "4.2", desc: "Menú de noche casero.", menuTime: "20:30 - 22:45" },
+        { name: "Bar España", price: "12€", location: "C. la Rúa", rating: "4.4", desc: "Alternativa al menú: Tapas y raciones muy abundantes.", menuTime: "Cocina: 19:30 - 23:30" }
+      ]
+    }
+  },
+  {
+    day: 2,
+    date: "Lun 25/05",
+    title: "Carrión ➔ Ledigos",
+    distance: "23,40 km",
+    route: { origin: "Carrión de los C.", destination: "Ledigos" },
+    schedule: { start: "08:00", arrival: "13:50" },
+    accommodation: {
+      name: "Albergue La Morena",
+      price: "63€",
+      type: "Cápsula-litera",
+      status: "Pagado completo"
+    },
+    stamps: [
+      "Iglesia de Santa María (Terradillos de los Templarios)",
+      "Iglesia de Santiago (Ledigos)"
+    ],
+    pois: [
+      { name: "Iglesia de Santiago Apóstol", desc: "Templo reformado en el siglo XVII, es el centro del pequeño pueblo.", query: "Iglesia de Santiago Apóstol, Ledigos" },
+      { name: "Paseo por Ledigos", desc: "Pueblo típico de adobe de la Tierra de Campos. Ideal para estirar las piernas.", query: "Ayuntamiento de Ledigos" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Hostal / Bar España", location: "Carrión", time: "07:00", desc: "Desayuno antes de iniciar etapa." }
+      ],
+      lunch: [
+        { name: "Albergue La Morena", price: "13€", location: "Tu alojamiento", rating: "4.5", desc: "Menú del peregrino. Cómodo, moderno y abundante.", menuTime: "13:00 - 15:30" },
+        { name: "Albergue El Palomar", price: "13€", location: "Misma calle", rating: "4.1", desc: "Menú del día. Comida de batalla para peregrinos.", menuTime: "13:00 - 15:00" },
+        { name: "Bar El Palomar", price: "10€", location: "Misma calle", rating: "4.0", desc: "Alternativa económica: Platos combinados.", menuTime: "Cocina: 13:00 - 16:00" }
+      ],
+      dinner: [
+        { name: "Albergue La Morena", price: "14€", location: "Tu alojamiento", rating: "4.5", desc: "Menú/Cena comunitaria sin moverte del sitio.", menuTime: "19:30 - 21:00" },
+        { name: "Albergue El Palomar", price: "13€", location: "Misma calle", rating: "4.1", desc: "Menú de cena sencillo para recuperar fuerzas.", menuTime: "19:30 - 21:00" },
+        { name: "Bar Local (Ledigos)", price: "10€", location: "Centro pueblo", rating: "4.0", desc: "Raciones y bocadillos si no quieres menú.", menuTime: "Cocina: 19:00 - 21:30" }
+      ]
+    }
+  },
+  {
+    day: 3,
+    date: "Mar 26/05",
+    title: "Ledigos ➔ Bercianos",
+    distance: "25,91 km",
+    route: { origin: "Ledigos", destination: "Bercianos" },
+    schedule: { start: "08:00", arrival: "14:30" },
+    accommodation: {
+      name: "Albergue Bercianos 1900",
+      price: "58,20€",
+      status: "Reservado Booking",
+      action: "Cargo el 21/05"
+    },
+    stamps: [
+      "Santuario de la Peregrina (Sahagún - Muy bonito)",
+      "Iglesia de San Tirso (Sahagún)",
+      "Ermita de Ntra. Sra. de Perales (Bercianos)"
+    ],
+    pois: [
+      { name: "Ermita de la Virgen de Perales", desc: "A las afueras del pueblo, un lugar de mucha paz y tradición jacobea.", query: "Ermita de Nuestra Señora de Perales, Bercianos del Real Camino" },
+      { name: "Fuente del Peregrino", desc: "Punto tradicional de descanso en la calle Mayor.", query: "Bercianos del Real Camino" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Albergue La Morena", location: "Ledigos", time: "07:00", desc: "Desayuno en el propio alojamiento." }
+      ],
+      lunch: [
+        { name: "Bar Albergue Santa Clara", price: "13€", location: "C. Mayor", rating: "4.3", desc: "Menú del día casero y terraza agradable.", menuTime: "13:00 - 15:30" },
+        { name: "Bercianos 1900", price: "14€", location: "Tu alojamiento", rating: "4.6", desc: "Menú peregrino al llegar al alojamiento.", menuTime: "13:30 - 15:30" },
+        { name: "Bar La Perala", price: "12€", location: "Entrada pueblo", rating: "4.0", desc: "Menú sencillo o platos combinados.", menuTime: "13:00 - 15:30" }
+      ],
+      dinner: [
+        { name: "Bercianos 1900", price: "14€", location: "Tu alojamiento", rating: "4.6", desc: "Cena comunitaria/Menú. Ambiente muy valorado.", menuTime: "19:30 (Puntual)" },
+        { name: "Bar Albergue Santa Clara", price: "13€", location: "C. Mayor", rating: "4.3", desc: "Menú de noche tradicional.", menuTime: "19:00 - 21:30" },
+        { name: "Bar La Perala", price: "10€", location: "Entrada pueblo", rating: "4.0", desc: "Alternativa sin menú: Platos y bocadillos.", menuTime: "Cocina: 19:30 - 22:00" }
+      ]
+    }
+  },
+  {
+    day: 4,
+    date: "Mié 27/05",
+    title: "Bercianos ➔ Mansilla",
+    distance: "26,18 km",
+    route: { origin: "Bercianos", destination: "Mansilla de las M." },
+    schedule: { start: "08:00", arrival: "14:35" },
+    accommodation: {
+      name: "Pensión de Blanca",
+      price: "70€",
+      type: "Hab. Triple",
+      status: "Reservado por email",
+      action: "Efectivo al llegar. Confirmar 2-3 días antes."
+    },
+    stamps: [
+      "Iglesia de Santa María (Reliegos)",
+      "Monasterio de Santa María de Sandoval (Desvío)",
+      "Iglesia de San Martín (Mansilla)"
+    ],
+    pois: [
+      { name: "Murallas de Mansilla", desc: "Impresionante recinto amurallado del siglo XII que bordea el río Esla.", query: "Murallas de Mansilla de las Mulas" },
+      { name: "Plaza del Grano", desc: "Plaza porticada con encanto tradicional, perfecta para tomar algo.", query: "Plaza del Grano, Mansilla de las Mulas" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Albergue Bercianos 1900", location: "Bercianos", time: "07:00", desc: "Desayuno en el alojamiento." }
+      ],
+      lunch: [
+        { name: "Mesón Los Charros", price: "14€", location: "Pl. del Grano", rating: "4.3", desc: "Menú del día con raciones contundentes y guisos.", menuTime: "13:30 - 16:00" },
+        { name: "Restaurante El Gallo", price: "15€", location: "C. Teniente Muñoz", rating: "4.4", desc: "Menú de calidad con producto local.", menuTime: "13:30 - 16:00" },
+        { name: "La Casa del Peregrino", price: "12€", location: "C. Puente", rating: "4.1", desc: "Menú económico y platos combinados.", menuTime: "13:00 - 15:30" }
+      ],
+      dinner: [
+        { name: "Mesón Los Charros", price: "14€", location: "Pl. del Grano", rating: "4.3", desc: "Menú abundante disponible para cenar.", menuTime: "20:30 - 22:30" },
+        { name: "Restaurante El Gallo", price: "15€", location: "C. Teniente Muñoz", rating: "4.4", desc: "Menú de noche, ambiente tranquilo.", menuTime: "20:30 - 23:00" },
+        { name: "La Casa del Peregrino", price: "12€", location: "C. Puente", rating: "4.1", desc: "Menú nocturno o pizzas.", menuTime: "19:30 - 22:30" }
+      ]
+    }
+  },
+  {
+    day: 5,
+    date: "Jue 28/05",
+    title: "Mansilla ➔ León",
+    distance: "18,56 km",
+    route: { origin: "Mansilla de las M.", destination: "León" },
+    schedule: { start: "08:00", arrival: "12:40" },
+    accommodation: {
+      name: "Apartamento León",
+      price: "81,90€",
+      status: "Reservado Booking",
+      action: "Cargo el 25/05"
+    },
+    stamps: [
+      "Catedral de León (Sello imprescindible)",
+      "Basílica de San Isidoro (León)",
+      "Hostal de San Marcos"
+    ],
+    pois: [
+      { name: "Catedral de León", desc: "La 'Pulchra Leonina', famosa mundialmente por sus impresionantes vidrieras.", query: "Catedral de León" },
+      { name: "Basílica de San Isidoro", desc: "La Capilla Sixtina del arte románico. Frescos espectaculares.", query: "Basílica de San Isidoro, León" },
+      { name: "Casa Botines", desc: "Edificio diseñado por Antoni Gaudí en pleno centro de León.", query: "Casa Botines, León" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Mesón Los Charros", location: "Mansilla", time: "07:00", desc: "Desayuno fuerte antes de caminar a la capital." }
+      ],
+      lunch: [
+        { name: "El Patio", price: "16€", location: "Pl. San Marcelo", rating: "4.4", desc: "Excelente menú del día elaborado en pleno centro.", menuTime: "13:30 - 16:00" },
+        { name: "Restaurante Ezequiel", price: "18€", location: "Calle Ancha", rating: "4.5", desc: "Menú del día o tablas de embutidos gigantes.", menuTime: "13:30 - 16:00" },
+        { name: "Restaurante Boccalino", price: "15€", location: "Plaza San Isidoro", rating: "4.3", desc: "Menú muy completo y vistas a la Basílica.", menuTime: "13:15 - 16:00" }
+      ],
+      dinner: [
+        { name: "Restaurante Ezequiel", price: "18€", location: "Calle Ancha", rating: "4.5", desc: "Menú de noche disponible, ideal para compartir.", menuTime: "20:30 - 23:30" },
+        { name: "Pizzería La Competencia", price: "12€", location: "Barrio Húmedo", rating: "4.4", desc: "Menú/Pizzas famosas. Tapa de pizza con la bebida.", menuTime: "20:00 - 23:30" },
+        { name: "Camarote Madrid", price: "15€", location: "Barrio Húmedo", rating: "4.6", desc: "Sin menú, pero la mejor opción de tapas gratis de León.", menuTime: "Cocina: 19:30 - 00:00" }
+      ]
+    }
+  },
+  {
+    day: 6,
+    date: "Vie 29/05",
+    title: "León ➔ Villadangos",
+    distance: "20,95 km",
+    route: { origin: "León", destination: "Villadangos" },
+    schedule: { start: "08:00", arrival: "13:15" },
+    accommodation: {
+      name: "Albergue La Santa Siesta",
+      price: "54€",
+      status: "Reservado Booking",
+      action: "Cargo el 22/05"
+    },
+    stamps: [
+      "Santuario de la Virgen del Camino (Sello tradicional)",
+      "Iglesia de San Martín (S. Martín del Camino)",
+      "Iglesia de Santiago Apóstol (Villadangos)"
+    ],
+    pois: [
+      { name: "Iglesia de Santiago Apóstol", desc: "Destaca su puerta de madera con relieves de la Batalla de Clavijo.", query: "Iglesia de Santiago Apóstol, Villadangos del Páramo" },
+      { name: "Laguna de Villadangos", desc: "Si aún quedan fuerzas, un paseo por este humedal cercano.", query: "Laguna de Villadangos del Páramo" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Cerca del apartamento", location: "León Centro", time: "07:00", desc: "Cafeterías en la zona abren pronto." }
+      ],
+      lunch: [
+        { name: "Restaurante Avenida", price: "14€", location: "N-120", rating: "4.3", desc: "Menú del día tradicional, comida rápida y abundante.", menuTime: "13:00 - 16:00" },
+        { name: "Mesón Alto Páramo", price: "15€", location: "C. Real", rating: "4.2", desc: "Menú del día con buena carne a la brasa.", menuTime: "13:00 - 15:30" },
+        { name: "Albergue La Santa Siesta", price: "13€", location: "Tu alojamiento", rating: "4.4", desc: "Menú para peregrinos al llegar.", menuTime: "13:30 - 15:30" }
+      ],
+      dinner: [
+        { name: "Albergue La Santa Siesta", price: "13€", location: "Tu alojamiento", rating: "4.4", desc: "Menú/Cena comunitaria. Su patio chill-out es genial.", menuTime: "19:30 - 21:00" },
+        { name: "Restaurante Avenida", price: "14€", location: "N-120", rating: "4.3", desc: "Menú de noche de carretera, muy consistente.", menuTime: "20:00 - 22:30" },
+        { name: "Mesón Alto Páramo", price: "15€", location: "C. Real", rating: "4.2", desc: "Menú de noche disponible.", menuTime: "20:00 - 22:30" }
+      ]
+    }
+  },
+  {
+    day: 7,
+    date: "Sáb 30/05",
+    title: "Villadangos ➔ Astorga",
+    distance: "29,65 km",
+    route: { origin: "Villadangos", destination: "Astorga" },
+    schedule: { start: "08:00", arrival: "15:25" },
+    accommodation: {
+      name: "Albergue MyWay",
+      price: "84€",
+      type: "Hab. Triple",
+      status: "Reservado Booking",
+      action: "Pago en el alojamiento"
+    },
+    stamps: [
+      "Hospital de Órbigo (Oficina de Turismo/Iglesia)",
+      "Palacio Episcopal de Gaudí (Astorga)",
+      "Catedral de Santa María (Astorga)"
+    ],
+    pois: [
+      { name: "Palacio Episcopal de Gaudí", desc: "Edificio de cuento de hadas diseñado por Gaudí. Alberga el Museo de los Caminos.", query: "Palacio de Gaudí, Astorga" },
+      { name: "Catedral de Astorga", desc: "Magnífica mezcla de estilos gótico, renacentista y barroco.", query: "Catedral de Santa María de Astorga" },
+      { name: "Ayuntamiento y Reloj Maragato", desc: "En la Plaza Mayor, el reloj tiene dos muñecos maragatos que dan las horas.", query: "Ayuntamiento de Astorga" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Bar Avenida / Albergue", location: "Villadangos", time: "07:00", desc: "Desayuno para etapa larga." }
+      ],
+      lunch: [
+        { name: "Restaurante La Peseta", price: "20€", location: "Pl. San Bartolomé", rating: "4.5", desc: "Menú de alta calidad. Un clásico de Astorga.", menuTime: "13:00 - 15:45" },
+        { name: "Hostal Rest. Coruña", price: "15€", location: "C. Corredera", rating: "4.2", desc: "Menú del día muy correcto y económico.", menuTime: "13:00 - 16:00" },
+        { name: "Restaurante Las Termas", price: "28€", location: "C. Santiago", rating: "4.4", desc: "Especialidad: Cocido Maragato. Imprescindible reserva.", menuTime: "13:00 - 15:30" }
+      ],
+      dinner: [
+        { name: "Hostal Rest. Coruña", price: "15€", location: "C. Corredera", rating: "4.2", desc: "Menú de noche muy correcto y ligero.", menuTime: "20:00 - 22:30" },
+        { name: "Restaurante Aizcorbe", price: "16€", location: "Plaza España", rating: "4.1", desc: "Buen menú de cena frente al Ayuntamiento.", menuTime: "20:00 - 23:00" },
+        { name: "Restaurante La Peseta", price: "20€", location: "Pl. San Bartolomé", rating: "4.5", desc: "Menú de noche elegante y de calidad.", menuTime: "20:30 - 23:00" }
+      ]
+    }
+  },
+  {
+    day: 8,
+    date: "Dom 31/05",
+    title: "Astorga ➔ Foncebadón",
+    distance: "25,19 km",
+    route: { origin: "Astorga", destination: "Foncebadón" },
+    schedule: { start: "08:00", arrival: "14:45" },
+    accommodation: {
+      name: "El Convento de Foncebadón",
+      price: "70€",
+      type: "Hab. Triple",
+      status: "Reservado telef.",
+      action: "Confirmado"
+    },
+    stamps: [
+      "Ermita del Ecce Homo (Murias de Rechivaldo)",
+      "Iglesia de Santa María (Rabanal del Camino)",
+      "Cualquier albergue en Foncebadón"
+    ],
+    pois: [
+      { name: "Arquitectura Medieval", desc: "Foncebadón fue un pueblo abandonado. Disfruta de sus calles empedradas y casas restauradas.", query: "Foncebadón" },
+      { name: "Iglesia de Santa María Magdalena", desc: "Pequeña y pintoresca ruina/iglesia en el centro de la aldea.", query: "Iglesia Foncebadón" }
+    ],
+    food: {
+      breakfast: [
+        { name: "Chocolatería Astorga", location: "Astorga", time: "07:00", desc: "Prueba las famosas mantecadas y el chocolate." }
+      ],
+      lunch: [
+        { name: "Taberna de Gaia", price: "18€", location: "Calle principal", rating: "4.6", desc: "Menú peregrino top. Ambiente medieval muy logrado.", menuTime: "13:00 - 16:00" },
+        { name: "La Posada del Druida", price: "16€", location: "Calle Real", rating: "4.5", desc: "Menú del día con famosa sopa de ajo.", menuTime: "13:00 - 15:30" },
+        { name: "Restaurante El Convento", price: "15€", location: "Tu alojamiento", rating: "4.4", desc: "Menú cómodo al llegar al alojamiento.", menuTime: "13:00 - 15:30" }
+      ],
+      dinner: [
+        { name: "Restaurante El Convento", price: "15€", location: "Tu alojamiento", rating: "4.4", desc: "Menú de cena abundante de estilo medieval.", menuTime: "19:30 - 21:30" },
+        { name: "Taberna de Gaia", price: "18€", location: "Calle principal", rating: "4.6", desc: "Menú nocturno, carne excelente.", menuTime: "19:00 - 22:00" },
+        { name: "La Posada del Druida", price: "16€", location: "Calle Real", rating: "4.5", desc: "Menú de cena tradicional.", menuTime: "19:00 - 21:30" }
+      ]
+    }
+  },
+  {
+    day: 9,
+    date: "Lun 01/06",
+    title: "Foncebadón ➔ Ponferrada",
+    distance: "26,78 km",
+    route: { origin: "Foncebadón", destination: "Ponferrada" },
+    schedule: { start: "08:00", arrival: "14:45" },
+    accommodation: {
+      name: "Hostal Nirvana",
+      price: "62,04€",
+      type: "Hab. Triple",
+      status: "Reservado Web",
+      action: "Pago al llegar"
+    },
+    stamps: [
+      "Cruz de Ferro (En Ermita o en Manjarín)",
+      "Santuario de las Angustias (Molinaseca)",
+      "Castillo de los Templarios (Ponferrada)"
+    ],
+    pois: [
+      { name: "Castillo de los Templarios", desc: "Impresionante fortaleza medieval, parada obligatoria de los peregrinos.", query: "Castillo de los Templarios, Ponferrada" },
+      { name: "Basílica de la Encina", desc: "Templo renacentista que custodia a la patrona del Bierzo.", query: "Basílica de Nuestra Señora de la Encina" },
+      { name: "Torre del Reloj", desc: "Ubicada sobre una de las antiguas puertas de la muralla medieval.", query: "Torre del Reloj, Ponferrada" }
+    ],
+    food: {
+      breakfast: [
+        { name: "El Convento / Gaia", location: "Foncebadón", time: "07:00", desc: "Desayuno antes de la bajada prolongada." }
+      ],
+      lunch: [
+        { name: "Restaurante Menta y Canela", price: "16€", location: "C. del Reloj", rating: "4.3", desc: "Menú del día cuidado, cerca del castillo.", menuTime: "13:30 - 15:45" },
+        { name: "La Taberna", price: "15€", location: "Plaza Ayuntamiento", rating: "4.2", desc: "Menú con comida tradicional berciana.", menuTime: "13:30 - 15:30" },
+        { name: "Restaurante El Plantío", price: "14€", location: "Zona Alta", rating: "4.1", desc: "Menú del día tradicional y contundente.", menuTime: "13:00 - 16:00" }
+      ],
+      dinner: [
+        { name: "Restaurante Menta y Canela", price: "16€", location: "C. del Reloj", rating: "4.3", desc: "Menú de noche disponible.", menuTime: "20:30 - 22:45" },
+        { name: "7 Sillas", price: "18€", location: "Plaza Ayuntamiento", rating: "4.4", desc: "Menú de cena de alta calidad.", menuTime: "20:30 - 23:00" },
+        { name: "El Bodegón", price: "12€", location: "C. Pelayo", rating: "4.7", desc: "Institución local: Bravas y calamares (sin menú).", menuTime: "Cocina: 18:30 - 23:30" }
+      ]
+    }
+  },
+  {
+    day: 10,
+    date: "Mar 02/06",
+    title: "Vuelta a Casa",
+    distance: null,
+    schedule: { start: "09:30 (Bus)", arrival: "N/A" },
+    transport: [
+      { type: 'bus', text: "Bus ALSA Ponferrada - T4: 09:30 - 15:15 (Pagado)" },
+      { type: 'flight', text: "Vuelo MAD - GCA: 20:30 - 22:20" },
+      { type: 'train', text: "Tren Madrid - Alicante: 17:00 - 19:34" }
+    ],
+    accommodation: null,
+    stamps: [],
+    pois: [],
+    food: {
+      breakfast: [
+        { name: "Cerca de estación", location: "Ponferrada", time: "08:30", desc: "Desayuno antes de coger el ALSA." }
+      ],
+      lunch: [],
+      dinner: []
+    }
+  }
+];
+
+// COMPONENTE PARA LA SECCIÓN DE COMIDAS CON PESTAÑAS (Protegido)
+const FoodSection = ({ dayData, currentDay }) => {
+  const food = dayData?.food || {};
+  
+  const [activeTab, setActiveTab] = useState(() => {
+    if (food?.lunch && food.lunch.length > 0) return 'lunch';
+    if (food?.dinner && food.dinner.length > 0) return 'dinner';
+    return 'breakfast';
+  });
+
+  const tabs = [
+    { id: 'breakfast', icon: <Coffee className="w-4 h-4" />, label: 'Desayuno', data: food?.breakfast || [] },
+    { id: 'lunch', icon: <Sun className="w-4 h-4" />, label: 'Comida', data: food?.lunch || [] },
+    { id: 'dinner', icon: <Moon className="w-4 h-4" />, label: 'Cena', data: food?.dinner || [] }
+  ].filter(t => t.data.length > 0);
+
+  if (tabs.length === 0) return null;
+
+  const currentData = tabs.find(t => t.id === activeTab)?.data || [];
+
+  const getMapsUrl = (item, tabId) => {
+    try {
+      let town = "";
+      if (currentDay === 1) town = "Carrión de los Condes";
+      else if (currentDay === 10) town = "Ponferrada";
+      else if (currentDay === 0) town = "Madrid"; 
+      else {
+         town = tabId === 'breakfast' ? dayData?.route?.origin : dayData?.route?.destination;
+      }
+      
+      town = town?.replace(' de los C.', ' de los Condes')?.replace(' de las M.', ' de las Mulas') || "";
+      const destStr = encodeURIComponent(`${item?.name || ''}, ${town}, España`);
+      
+      if (item?.location?.toLowerCase().includes("alojamiento") || item?.name?.toLowerCase().includes("alojamiento")) {
+          return `https://www.google.com/maps/search/?api=1&query=${destStr}`;
+      }
+
+      let originStr = "";
+      if (dayData?.accommodation && dayData?.accommodation?.name) {
+          originStr = encodeURIComponent(`${dayData.accommodation.name}, ${town}, España`);
+          return `https://www.google.com/maps/dir/?api=1&origin=${originStr}&destination=${destStr}&travelmode=walking`;
+      }
+      return `https://www.google.com/maps/dir/?api=1&destination=${destStr}&travelmode=walking`;
+    } catch (e) {
+      return "#";
+    }
+  };
+
+  return (
+    <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mt-2">
+      <div className="flex bg-slate-50/80 border-b border-slate-200">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 py-3 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              activeTab === tab.id 
+                ? 'text-emerald-700 bg-white border-b-2 border-emerald-500' 
+                : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {tab.icon} {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="p-3 space-y-2.5 bg-slate-50/30">
+        {currentData.map((item, idx) => (
+          <a 
+            key={idx} 
+            href={getMapsUrl(item, activeTab)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block bg-white border border-slate-100 p-3.5 rounded-xl shadow-[0_2px_8px_-4px_rgba(0,0,0,0.05)] hover:border-emerald-300 hover:shadow-md active:scale-[0.98] transition-all cursor-pointer relative"
+          >
+            <div className="absolute top-3.5 right-3.5 bg-emerald-50 p-1.5 rounded-md">
+              <ExternalLink className="w-3.5 h-3.5 text-emerald-600" />
+            </div>
+            <div className="flex justify-between items-start gap-2 mb-2 pr-10">
+              <h4 className="font-bold text-slate-800 text-sm leading-tight">{item.name}</h4>
+              {item.price && (
+                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px] whitespace-nowrap border border-emerald-100/50">
+                  {item.price}
+                </span>
+              )}
+            </div>
+            
+            <div className="flex flex-col gap-1.5 mb-2">
+              {(item.menuTime || item.time) && (
+                <div className="flex items-center gap-1.5 text-[11px] bg-emerald-50/50 w-fit px-2 py-1 rounded-md border border-emerald-100">
+                  <Utensils className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> 
+                  <span className="font-bold text-emerald-800 uppercase tracking-wide">
+                    {item.menuTime ? `Menú: ${item.menuTime}` : `Horario: ${item.time}`}
+                  </span>
+                </div>
+              )}
+              
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 font-medium">
+                {item.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-slate-400" /> {item.location}</span>}
+                {item.rating && <span className="flex items-center gap-1 text-amber-500"><Star className="w-3 h-3 fill-current" /> {item.rating}</span>}
+              </div>
+            </div>
+            
+            {item.desc && <p className="text-[12px] text-slate-600 leading-snug mt-2 border-t border-slate-50 pt-2">{item.desc}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+
+export default function App() {
+  const [currentDay, setCurrentDay] = useState(0);
+
+  const nextDay = () => setCurrentDay(p => Math.min(rutaData.length - 1, p + 1));
+  const prevDay = () => setCurrentDay(p => Math.max(0, p - 1));
+
+  const dayData = rutaData[currentDay] || rutaData[0]; // Protección extra
+
+  const getTransportIcon = (type) => {
+    switch(type) {
+      case 'flight': return <Plane className="w-5 h-5 text-blue-500" />;
+      case 'train': return <Train className="w-5 h-5 text-indigo-500" />;
+      case 'bus': return <Bus className="w-5 h-5 text-emerald-500" />;
+      default: return <Info className="w-5 h-5" />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-800 font-sans pb-20 md:pb-0 flex justify-center">
+      <div className="w-full max-w-md bg-white min-h-screen shadow-2xl overflow-hidden flex flex-col relative">
+        
+        {/* HEADER */}
+        <header className="bg-emerald-600 text-white p-4 sticky top-0 z-10 shadow-md">
+          <div className="flex justify-between items-center mb-3">
+            <button 
+              onClick={prevDay} 
+              disabled={currentDay === 0}
+              className={`p-2 rounded-full ${currentDay === 0 ? 'opacity-30' : 'hover:bg-emerald-500 active:bg-emerald-700 transition-colors'}`}
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <div className="text-center flex-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Día {currentDay}</p>
+              <h1 className="text-lg font-bold flex items-center justify-center gap-2">
+                <Calendar className="w-4 h-4" /> {dayData.date}
+              </h1>
+            </div>
+            <button 
+              onClick={nextDay} 
+              disabled={currentDay === rutaData.length - 1}
+              className={`p-2 rounded-full ${currentDay === rutaData.length - 1 ? 'opacity-30' : 'hover:bg-emerald-500 active:bg-emerald-700 transition-colors'}`}
+            >
+              <ArrowRight className="w-6 h-6" />
+            </button>
+          </div>
+          
+          <h2 className="text-xl font-bold text-center leading-tight">
+            {dayData.title}
+          </h2>
+          
+          {dayData.distance && (
+            <div className="flex justify-center items-center gap-2 mt-2 bg-emerald-700/50 py-1.5 px-3 rounded-full w-max mx-auto text-sm font-medium">
+              <Footprints className="w-4 h-4" />
+              {dayData.distance}
+            </div>
+          )}
+        </header>
+
+        {/* CONTENIDO PRINCIPAL */}
+        <main className="flex-1 overflow-y-auto p-4 space-y-5 bg-slate-50">
+          
+          {/* MINIMAPA DE RUTA (Sólo si hay ruta ese día) */}
+          {dayData.route && (
+            <div className="block bg-white p-5 rounded-2xl shadow-sm border border-slate-200 relative">
+              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between mb-6">
+                <span className="flex items-center gap-2"><Map className="w-4 h-4" /> Mapa de la Etapa</span>
+              </h3>
+              
+              <div className="flex items-start justify-between relative px-2">
+                 <div className="absolute top-5 left-[15%] right-[15%] border-t-2 border-dashed border-emerald-300"></div>
+                 <div className="flex flex-col items-center w-1/3 text-center z-10">
+                   <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center mb-2 shadow-[0_0_0_4px_white]">
+                     <Navigation className="w-5 h-5 text-emerald-600" />
+                   </div>
+                   <span className="text-xs font-bold text-slate-700 leading-tight mt-1">{dayData.route.origin}</span>
+                 </div>
+                 <div className="flex flex-col items-center justify-center z-10 bg-white px-3 mt-1">
+                   <Footprints className="w-6 h-6 text-emerald-500 mb-1" />
+                   <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">{dayData.distance}</span>
+                 </div>
+                 <div className="flex flex-col items-center w-1/3 text-center z-10">
+                   <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mb-2 shadow-[0_0_0_4px_white]">
+                     <MapPin className="w-5 h-5 text-blue-600" />
+                   </div>
+                   <span className="text-xs font-bold text-slate-700 leading-tight mt-1">{dayData.route.destination}</span>
+                 </div>
+              </div>
+
+              {/* BOTONES DE MAPS SOLUCIONADOS (Protegidos) */}
+              {(() => {
+                try {
+                  const originTown = dayData.route.origin.replace(' de los C.', ' de los Condes').replace(' de las M.', ' de las Mulas');
+                  const destTown = dayData.route.destination.replace(' de los C.', ' de los Condes').replace(' de las M.', ' de las Mulas');
+                  const prevAlojamiento = currentDay > 1 && rutaData[currentDay - 1]?.accommodation?.name ? rutaData[currentDay - 1].accommodation.name : "";
+                  const actualAlojamiento = dayData.accommodation?.name || "";
+                  
+                  const originStr = encodeURIComponent(`${prevAlojamiento ? prevAlojamiento + ', ' : ''}${originTown}, España`);
+                  const destStr = encodeURIComponent(`${actualAlojamiento ? actualAlojamiento + ', ' : ''}${destTown}, España`);
+                  
+                  const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${originStr}&destination=${destStr}&travelmode=walking`;
+                  const searchUrl = `https://www.google.com/maps/search/fuentes+de+agua+OR+restaurantes+cerca+de+${encodeURIComponent(destTown + ', España')}`;
+
+                  return (
+                    <div className="mt-6 space-y-2.5">
+                      <a 
+                        href={routeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center w-full py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-sm shadow-md active:scale-95 transition-all"
+                      >
+                        <Navigation className="w-4 h-4 mr-2" />
+                        Ruta Hostal A ➔ Hostal B
+                      </a>
+                      <a 
+                        href={searchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center w-full py-2.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold text-sm active:scale-95 transition-all"
+                      >
+                        <Info className="w-4 h-4 mr-2" />
+                        Ver Fuentes y Bares en la zona
+                      </a>
+                    </div>
+                  );
+                } catch(e) { return null; }
+              })()}
+
+              {/* PUNTOS DE SELLADO DENTRO DEL MAPA */}
+              {dayData.stamps && dayData.stamps.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-slate-100">
+                  <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                    <Stamp className="w-3.5 h-3.5 text-amber-500" /> Puntos de Sellado
+                  </h4>
+                  <ul className="space-y-1">
+                    {dayData.stamps.map((stamp, idx) => (
+                      <li key={idx} className="text-[11px] text-slate-600 flex items-start gap-1.5 leading-snug">
+                        <span className="text-amber-400 mt-0.5">•</span> {stamp}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* HORARIOS */}
+          {dayData.schedule && (
+            <section className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Clock className="w-4 h-4" /> Ruta
+              </h3>
+              <div className="grid grid-cols-2 gap-4 text-center divide-x divide-slate-100">
+                <div>
+                  <p className="text-xs text-slate-500 mb-1">Salida de Alojamiento</p>
+                  <p className="font-semibold text-emerald-600 text-lg">{dayData.schedule.start}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-500 mb-1">Llegada Estimada</p>
+                  <p className="font-semibold text-blue-600 text-lg">{dayData.schedule.arrival}</p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* TRANSPORTES */}
+          {dayData.transport && (
+            <section className="bg-blue-50 border border-blue-100 p-4 rounded-2xl">
+              <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3">Transporte</h3>
+              <div className="space-y-3">
+                {dayData.transport.map((t, idx) => (
+                  <div key={idx} className="flex gap-3 items-start bg-white p-3 rounded-xl shadow-sm">
+                    {getTransportIcon(t.type)}
+                    <p className="text-sm text-slate-700 font-medium">{t.text}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ALOJAMIENTO */}
+          {dayData.accommodation && (
+            <section className="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl">
+              <h3 className="text-sm font-bold text-indigo-800 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Bed className="w-4 h-4" /> Alojamiento
+              </h3>
+              <div className="bg-white p-4 rounded-xl shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1.5 rounded-bl-xl">
+                  {dayData.accommodation.price}
+                </div>
+                <h4 className="font-bold text-lg text-slate-800 pr-12">{dayData.accommodation.name}</h4>
+                {dayData.accommodation.type && <p className="text-sm text-slate-500 mt-1">{dayData.accommodation.type}</p>}
+                
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    {dayData.accommodation.status?.includes('Pagado') ? 
+                      <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" /> : 
+                      <CreditCard className="w-4 h-4 text-amber-500 shrink-0" />
+                    }
+                    <span className="font-medium text-slate-700">{dayData.accommodation.status}</span>
+                  </div>
+                  {dayData.accommodation.action && (
+                    <div className="bg-amber-50 text-amber-800 text-xs p-2 rounded-lg border border-amber-200 mt-2">
+                      <strong>Atención:</strong> {dayData.accommodation.action}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* COMIDA (Re-montamos el componente cada vez que cambia el día) */}
+          <FoodSection key={currentDay} dayData={dayData} currentDay={currentDay} />
+
+          {/* TURISMO Y PASEO */}
+          {dayData.pois && dayData.pois.length > 0 && (
+            <section className="bg-blue-50/50 border border-blue-100 p-4 rounded-2xl">
+              <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wider flex items-center gap-2 mb-3">
+                <Camera className="w-4 h-4" /> Turismo y Paseo
+              </h3>
+              <div className="space-y-2">
+                {dayData.pois.map((poi, idx) => {
+                  const originStr = encodeURIComponent(`${dayData.accommodation?.name || ''}, ${dayData.route?.destination || dayData.title || 'España'}`);
+                  const destStr = encodeURIComponent(poi.query);
+                  const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originStr}&destination=${destStr}&travelmode=walking`;
+
+                  return (
+                    <a 
+                      key={idx}
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block bg-white border border-blue-100/80 p-3 rounded-xl shadow-sm hover:border-blue-300 hover:shadow-md active:scale-[0.98] transition-all"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h4 className="font-bold text-slate-800 text-[13px]">{poi.name}</h4>
+                          <p className="text-[11px] text-slate-500 mt-1 leading-snug">{poi.desc}</p>
+                        </div>
+                        <div className="bg-blue-50 p-2 rounded-lg shrink-0 mt-1">
+                          <MapPin className="w-4 h-4 text-blue-600" />
+                        </div>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          
+          <div className="h-6"></div>
+        </main>
+
+        {/* NAVEGACIÓN INFERIOR (Móvil) */}
+        <div className="absolute bottom-0 w-full bg-white border-t border-slate-200 p-3 flex justify-between items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+          <button 
+            onClick={prevDay} 
+            disabled={currentDay === 0}
+            className={`flex flex-col items-center p-2 text-xs font-medium ${currentDay === 0 ? 'text-slate-300' : 'text-emerald-600 active:scale-95 transition-transform'}`}
+          >
+            <ArrowLeft className="w-6 h-6 mb-1" />
+            Anterior
+          </button>
+          
+          <div className="flex gap-1.5 flex-1 justify-center px-4 overflow-hidden">
+            {rutaData.map((d, i) => (
+              <div 
+                key={i} 
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === currentDay ? 'w-4 bg-emerald-600' : 'w-1.5 bg-slate-200'}`}
+              />
+            ))}
+          </div>
+
+          <button 
+            onClick={nextDay} 
+            disabled={currentDay === rutaData.length - 1}
+            className={`flex flex-col items-center p-2 text-xs font-medium ${currentDay === rutaData.length - 1 ? 'text-slate-300' : 'text-emerald-600 active:scale-95 transition-transform'}`}
+          >
+            <ArrowRight className="w-6 h-6 mb-1" />
+            Siguiente
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+
+```
